@@ -32,8 +32,8 @@ exec wish8.6 "$0" "$@"
 #      http://ifdo.ca/~seymour/runabc/top.html
 
 
-set runabc_version 2.407
-set runabc_date "(August 20 2026 13:38)"
+set runabc_version 2.408
+set runabc_date "(August 26 2026 16:12)"
 set runabc_title "runabc $runabc_version $runabc_date"
 set tcl_version [info tclversion]
 set startload [clock clicks -milliseconds]
@@ -28523,16 +28523,17 @@ menu $top.g.m.type -tearoff 0
 foreach genre {classical folk soundtrack rock pop classical-soundtrack\
  religiousmusic jazz electronic rock-pop jazz-classical rbfunksoul\
  pop-rbfunksoul worldmusic hiphop rock-folk classical-experimental\
- metal classical-folk pop-soundtrack rock-electronic} {
+ metal classical-folk pop-soundtrack rock-electronic electronic-soundtrack\
+ electronic-classical pop-jazz pop-electronic country rock-soundtrack\
+ pop-folk} {
   $top.g.m.type add radiobutton -label $genre -font $df -variable midi(pdmx_genre) -value $genre
   }
 button $top.g.rs -text "search genre" -font $df -command scan_pdmx_genre
 tooltip::tooltip $top.g.rs   "search the pdmx database for the
  chosen genre and record them in
  the listbox"
-button $top.g.h -text help -font $df
 pack $top.g -anchor w
-pack $top.g.m $top.g.rs $top.g.rs $top.g.h -side left -anchor w
+pack $top.g.m $top.g.rs $top.g.rs -side left -anchor w
 
 
 
@@ -28584,8 +28585,19 @@ tooltip::tooltip $top.action.abc "convert all the xml files or a
 random subset of the xml files
 in the listbox to one abc file."
 
-pack $top.action
-pack $top.action.mscore $top.action.youtube $top.action.abc -side left
+pack $top.action -anchor w
+pack $top.action.mscore $top.action.youtube $top.action.abc -side left -anchor w
+
+frame $top.action2
+button $top.action2.abc -text "to abc" -font $df -command {
+  set xml $midi(path_pdmx)[pdmx_selected_xml]
+  xml2abcfile $xml
+  }
+tooltip::tooltip $top.action2.abc   "creates a temporary abc file
+from the selected mxl file"
+pack $top.action2.abc -side left -anchor w
+pack $top.action2 -anchor w
+
 frame $top.msg 
 label $top.msg.lab -text "" -font $df
 pack $top.msg
@@ -28803,6 +28815,19 @@ title_index $midi(abc_open)
 if {$active_sheet != "titles"} {show_titles_page}
 .pdmx.msg.lab configure -text "$i random tunes out of $nmatchinglines collected" -font $df
 }
+
+proc xml2abcfile {mxl} {
+global midi
+global runabcpath
+file copy -force  $mxl temp.mxl
+set cmd "exec [list $midi(Python) $midi(path_xml2abc)]  -c 4 -n 4 -x -m 1 -o $runabcpath  temp.mxl "
+catch {eval $cmd} result
+ #puts $result
+set midi(abc_open) temp.abc
+load_whole_file $midi(abc_open)
+title_index $midi(abc_open)
+}
+
 
 proc pdmx_selected_xml {} {
 global matchinglines
