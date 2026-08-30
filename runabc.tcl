@@ -32,8 +32,8 @@ exec wish8.6 "$0" "$@"
 #      http://ifdo.ca/~seymour/runabc/top.html
 
 
-set runabc_version 2.408
-set runabc_date "(August 26 2026 16:12)"
+set runabc_version 2.409
+set runabc_date "(August 30 2026 13:57)"
 set runabc_title "runabc $runabc_version $runabc_date"
 set tcl_version [info tclversion]
 set startload [clock clicks -milliseconds]
@@ -1606,6 +1606,11 @@ $w.type add command -label "Pitch histogram" -command {note_histogram} -font $df
 $w.type add command -label "Pitch interval histogram" -command {note_interval_histogram} -font $df
 $w.type add command -label "Chordgram" -command {abcToChordgram} -font $df
 $w.type add command -label "Notegram" -command {abcToNotegram} -font $df
+$w.type add command -label "Search YouTube" -font $df -command {
+                 set index [.abc.titles.t selection]
+                 set title [lindex [.abc.titles.t item [lindex $index 0] -values] 3]
+                 youtube_search $title
+                 }
 $w.type add command -label "Save midi file(s)" -command midisave -font $df
 $w.type add command -label "Save sheet music as ps" -command postscriptsave -font $df
 $w.type add command -label "Save sheet music as pdf" -command pdfsave -font $df
@@ -28753,6 +28758,9 @@ set types {{{abc files} {*.abc}}}
 set filename [tk_getSaveFile -initialdir $filedir \
           -filetypes $types -title "the file where all the abc tunes are saved"]
 if {[string length $filename] == 0} return
+#ensure the filename has an abc extension.
+if {[string first ".abc" $filename] < 2} {set filename $filename.abc
+                               }
 .pdmx.msg.lab configure -text working -font $df
 set nmatchinglines [llength $matchinglines]
 set threshold [expr $midi(pdmx_maxtunes)/double($nmatchinglines)]
@@ -28861,7 +28869,7 @@ proc youtube_search {title} {
 global midi
 global exec_out
 set title [string map {" " "+"} $title]
-puts "title = $title"
+#puts "title = $title"
 set s "https://www.youtube.com/results?search_query=$title"
 set cmd "exec [list $midi(path_internet)] [list $s] &"
 catch {eval $cmd} result
