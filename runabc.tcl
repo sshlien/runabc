@@ -33,7 +33,7 @@ exec wish8.6 "$0" "$@"
 
 
 set runabc_version 2.409
-set runabc_date "(August 30 2026 13:57)"
+set runabc_date "(December 03 2026 17:54)"
 set runabc_title "runabc $runabc_version $runabc_date"
 set tcl_version [info tclversion]
 set startload [clock clicks -milliseconds]
@@ -7132,6 +7132,15 @@ If the entry box is blank, then no format file is given.\
 There is a separate window for creating or editing a format file\
 which is accesible from the menu item abc2svg/create format file.
 "
+set hlp_tonotes "
+  This is an experimental option which does not run in the Windows\
+ operating system. (It requires a bash interpreter to run abcqjs.)\
+ Jef Moine's javascript does not create a midi file, but tonotes lists\
+ the note-on and note-off messages that would be created.\n
+ You need to put the executable qjs (quickjs) in the /usr/local/bin/\
+ folder in order for this to work.\n
+ After you click the tonotes button, the output tonotes.txt can be\
+ found in the runabc_home folder."
 
 set w .abc.abc2svg
 frame $w
@@ -7167,7 +7176,8 @@ radiobutton $w.web1 -text "abcweb-1" -variable midi(webscript)\
 radiobutton $w.web2 -text "abcweb1-1" -variable midi(webscript)\
    -value 2 -font $df
 
-
+button $w.tonotes -text "tonotes.js" -font $df -command abc2svgTonotes
+button $w.tonoteshelp -text "tonotes help" -font $df -command {show_message_page $hlp_tonotes word}
 
 #not used
 #text $w.text -width 50 -height 10
@@ -7181,8 +7191,18 @@ grid $w.htmlsrc -sticky w
 grid $w.javascriptlib $w.jslib -sticky w
 grid $w.outbut $w.outhtml -sticky w 
 grid $w.formlab $w.forment  -sticky w
-#not used
-#grid $w.text -columnspan 2 -sticky w
+if {$tcl_platform(platform) != "windows"} {
+  grid $w.tonotes $w.tonoteshelp -sticky w
+  }
+
+proc abc2svgTonotes {} {
+global midi
+global exec_out
+set cmd "exec [list $midi(jslib)/abcqjs $midi(jslib)/tonotes.js $midi(abc_open) >tonotes.txt]"
+catch {eval $cmd} exec_out
+puts $exec_out
+}
+
 
 # not used
 proc show_format_file {} {
@@ -20878,7 +20898,7 @@ set ppqn [lindex [lindex $pianoresult 0] 3]
 set nrec [llength $pianoresult]
 set midilength [lindex [lindex $pianoresult [expr $nrec -1] 0]]
 set lastbeat [expr $midilength/$ppqn]
-#puts "make_pianoresult nrec = $nrec midilength = $midilength lastbeat = $lastbeat"
+puts "make_pianoresult nrec = $nrec midilength = $midilength lastbeat = $lastbeat"
 }
 
 proc abcToChordgram {} {
